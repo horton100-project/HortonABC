@@ -242,6 +242,7 @@ main{flex:1;display:flex;flex-direction:column;justify-content:center;gap:14px;p
 @keyframes yay{0%{opacity:0;transform:scale(.4)}20%{opacity:1;transform:scale(1.15)}35%{transform:scale(1)}75%{opacity:1}100%{opacity:0;transform:translateY(-40px)}}
 @media (prefers-reduced-motion:reduce){.yay{animation:none;opacity:1}}
 .oops{position:absolute;left:0;right:0;margin:0 auto;width:max-content;max-width:92%;top:110px;z-index:5;background:var(--paper);color:var(--card-ink);border-radius:26px;padding:12px 22px;font-weight:700;font-size:24px;justify-items:center;text-align:center;box-shadow:0 8px 24px rgba(0,0,0,.25);animation:pop .3s;pointer-events:none;display:grid;gap:2px}
+#nprac,#nmath{position:relative}
 .oops .mn{font-size:18px;color:var(--pink)}
 .oops small{font-size:16px;font-weight:700}
 .oops b{font-size:30px;margin:0 4px}
@@ -793,7 +794,12 @@ function renderNChips(sec){const cfg=SEC[sec];$(cfg.chips).innerHTML=cfg.types.m
 function newTask(sec){
   const cfg=SEC[sec],st=NS[sec];
   const types=cfg.types.map(x=>x[0]).filter(k=>S[sec][k]);
-  let tk,tries=0;do{tk=GEN[rnd(types)]()}while(st.task&&tk.sig===st.task.sig&&++tries<10);
+  st.n=(st.n||0)+1;st.retry=st.retry||[];
+  // amit elrontott, pár feladat múlva újra megkapja
+  const ri_=st.retry.findIndex(r=>r.due<=st.n&&types.includes(r.k)&&(!st.task||r.tk.sig!==st.task.sig));
+  let tk,tries=0;
+  if(ri_>=0){tk=st.retry.splice(ri_,1)[0].tk}
+  else{let k;do{k=rnd(types);tk=GEN[k]();tk.k=k}while(st.task&&tk.sig===st.task.sig&&++tries<10)}
   st.task=tk;st.done=false;st.tried=false;st.help=false;renderTask(sec);
 }
 function renderTask(sec,anim=true){
@@ -806,6 +812,8 @@ function renderTask(sec,anim=true){
   $(cfg.info).textContent=`Számkör: 0–${M()} · Ma: ${st.ok}/${st.all} jó`;
 }
 const mark=(st,ok)=>{if(!st.tried){st.tried=true;st.all++;if(ok)st.ok++}};
+// az új feladat csak a hangok vége után jön (legalább min ms, legfeljebb 12 s)
+function nextAfter(sec,tk,p,min=1800){const st=NS[sec],t0=Date.now();Promise.race([p,new Promise(r=>setTimeout(r,12000))]).then(()=>setTimeout(()=>{if(st.task===tk)newTask(sec)},Math.max(700,min-(Date.now()-t0))))}
 function onAnswer(sec,e){
   const st=NS[sec],tk=st.task,cfg=SEC[sec];
   const j=e.target.closest('[data-j]');
@@ -819,9 +827,19 @@ function onAnswer(sec,e){
     mark(st,true);st.done=true;renderTask(sec,false);
     const nb=[...$(cfg.ans).children].find(x=>x.dataset.a===String(tk.ans));
     [...$(cfg.ans).children].forEach(x=>x.disabled=true);if(nb)nb.classList.add('ok');
-    // az új feladat csak a felolvasás vége után jön (legalább 1,8 s, legfeljebb 10 s)
-    const t0=Date.now();Promise.race([sayMath(tk.say),new Promise(r=>setTimeout(r,10000))]).then(()=>setTimeout(()=>{if(st.task===tk)newTask(sec)},Math.max(700,1800-(Date.now()-t0))));
-  }else{mark(st,false);b.classList.add('bad');b.disabled=true}
+    // dicséret (smiley + hang), utána felolvassa a megoldást, és csak a végén jön az új feladat
+    const pr=yay(sec);
+    nextAfter(sec,tk,(async()=>{const t=seqTok;if(pr)await playUrl(pr);if(t===seqTok)await sayMath(tk.say)})());
+  }else{
+    // hiba: szomorú smiley, megmutatja és felolvassa a jó megoldást, a feladat később visszajön
+    mark(st,false);st.done=true;renderTask(sec,false);
+    const kids=[...$(cfg.ans).children];kids.forEach(x=>x.disabled=true);
+    const bb=kids.find(x=>x.dataset.a===b.dataset.a);if(bb)bb.classList.add('bad');
+    const nb=kids.find(x=>x.dataset.a===String(tk.ans));if(nb)nb.classList.add('ok');
+    st.retry=st.retry||[];if(!st.retry.some(r=>r.tk.sig===tk.sig))st.retry.push({tk,k:tk.k,due:(st.n||0)+ri(2,4)});
+    oops(sec,null,`A jó válasz: <b class="hw">${esc(tk.line(true))}</b>`,false);
+    nextAfter(sec,tk,(async()=>{seqTok++;const t=seqTok;const u=S.voice&&pv('nemsikerult');if(u)await playUrl(u);await new Promise(r=>setTimeout(r,250));if(t===seqTok)await sayMath(tk.say)})(),2600);
+  }
 }
 for(const sec in SEC){
   const cfg=SEC[sec];
@@ -902,12 +920,12 @@ function pickT(st,p,cur){
 }
 const gotIt=(st,x)=>{if(st.miss[x.u])st.miss[x.u]--};
 function missed(st,x){st.miss[x.u]=(st.miss[x.u]||0)+1;st.retry=st.retry.filter(r=>r.x!==x);st.retry.push({x,n:2})}
-function oops(main,x,note){
+function oops(main,x,note,star=true){
   sfx.bad();document.querySelectorAll('#'+main+' .oops').forEach(o=>o.remove());
   const d=document.createElement('div');d.className='oops';
-  d.innerHTML=`<span class="emo" aria-hidden="true">😢</span>Most nem sikerült <span class="mn">−1 ★</span>`+(x?`<small>Ezt kerestük: <b>${esc(x.u)} ${esc(x.l)}</b> <b class="hw">${esc(x.u)} ${esc(x.l)}</b></small>`:`<small>${note}</small>`);
+  d.innerHTML=`<span class="emo" aria-hidden="true">😢</span>Most nem sikerült${star?' <span class="mn">−1 ★</span>':''}`+(x?`<small>Ezt kerestük: <b>${esc(x.u)} ${esc(x.l)}</b> <b class="hw">${esc(x.u)} ${esc(x.l)}</b></small>`:`<small>${note}</small>`);
   $(main).appendChild(d);later(()=>d.remove(),1900);
-  if(S.voice&&pv('nemsikerult'))playSeq([{url:pv('nemsikerult')}]);
+  if(star&&S.voice&&pv('nemsikerult'))playSeq([{url:pv('nemsikerult')}]);
 }
 const YAY=[['😍','Ügyes!'],['😄','Szuper!'],['🥰','Nagyon jó!'],['😊','Ez az!']];
 function yay(main){
