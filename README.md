@@ -32,3 +32,8 @@ Előtte a `docs/privacy.html`-ben írd át a `[FEJLESZTŐ NEVE]` és `[KAPCSOLAT
 
 ## Új verzió
 Cseréld a `www/index.html`-t, és töltsd fel. A verziószám automatikusan nő (`VERSION_CODE` = az Actions futás száma).
+
+## Hangfelvételek – minden jog fenntartva
+A `www/index.html`-be ágyazott hangfelvételeket (Horton mesehangja és a természetes hang) Szilvási Dávid készítette, és az ő hangját rögzítik. A felvételek szerzői jogi és személyiségi jogi (Ptk. 2:48. §) védelem alatt állnak. **Kizárólag a Horton ABC alkalmazásban használhatók.** A szerző írásos engedélye nélkül tilos kimásolni, más alkalmazásban vagy műben felhasználni, terjeszteni, átdolgozni, valamint MI-modell tanítására, hangklónozásra vagy hangszintézisre használni. A forráskódra vonatkozó bármely licenc a hangfelvételekre nem terjed ki.
+
+*Voice recordings: © Dávid Szilvási, all rights reserved. They may only be used within the Horton ABC app; extraction, reuse in other apps or works, redistribution, AI training and voice cloning are prohibited without written permission.*
