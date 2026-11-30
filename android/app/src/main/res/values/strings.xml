@@ -1,0 +1,7 @@
+<?xml version='1.0' encoding='utf-8'?>
+<resources>
+    <string name="app_name">Horton ABC</string>
+    <string name="title_activity_main">Horton ABC</string>
+    <string name="package_name">hu.horton100.abc</string>
+    <string name="custom_url_scheme">hu.horton100.abc</string>
+</resources>

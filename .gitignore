@@ -1,0 +1,8 @@
+node_modules/
+*.jks
+*.keystore
+*.p12
+kulcs/
+android/app/build/
+android/build/
+android/.gradle/

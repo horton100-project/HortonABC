@@ -1,0 +1,12 @@
+{
+  "appId": "hu.horton100.abc",
+  "appName": "Horton ABC",
+  "webDir": "www",
+  "android": {
+    "allowMixedContent": false,
+    "backgroundColor": "#ffcf3f"
+  },
+  "plugins": {
+    "SystemBars": { "insetsHandling": "native", "style": "LIGHT" }
+  }
+}
