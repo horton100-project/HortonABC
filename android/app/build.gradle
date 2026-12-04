@@ -35,6 +35,11 @@ android {
             minifyEnabled false
             proguardFiles getDefaultProguardFile('proguard-android.txt'), 'proguard-rules.pro'
         }
+        // a gépen fordított tesztváltozat külön appként települ a Play-es mellé
+        debug {
+            applicationIdSuffix ".teszt"
+            versionNameSuffix "-teszt"
+        }
     }
 }
 
