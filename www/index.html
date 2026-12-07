@@ -677,6 +677,10 @@ $('wNext').onclick=()=>{WR.i=Math.min(wList().length-1,WR.i+1);renderWrite();spe
 $('wSay').onclick=()=>speak(wLetter());
 addEventListener('resize',()=>{if(curTab==='write')renderWrite()});
 
+/* --- tableten arányos nagyítás: az egész felület nagyobb lesz, nem csak szétfolyik --- */
+function fitZoom(){const z=Math.max(1,Math.min(innerWidth/500,innerHeight/900,2));document.querySelector('.app').style.zoom=z>1.05?z.toFixed(3):''}
+fitZoom();addEventListener('resize',fitZoom);
+
 /* --- fülek --- */
 const TABS={write:'tWrite',learn:'tLearn',quiz:'tQuiz',blend:'tBlend',ncards:'tNCards',nprac:'tNPrac',nmath:'tNMath',glufi:'tGLufi',gmem:'tGMem',gszorny:'tGSzorny',ghal:'tGHal'};
 function refreshTab(){if(GT.includes(curTab)){startGame(curTab);return}if(curTab==='quiz')nextQ();else if(curTab==='blend'){bQueue=[];nextB()}else if(curTab==='write')renderWrite();else if(curTab==='ncards')renderNCards();else if(SEC[curTab]){renderNChips(curTab);newTask(curTab)}else renderLearn()}
