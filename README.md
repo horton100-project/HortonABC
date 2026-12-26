@@ -3,6 +3,8 @@
 Ingyenes, reklámmentes betű- és számtanuló alkalmazás kisiskolásoknak és óvodásoknak.
 Nincs reklám, nincs követés, minden adat a készüléken marad.
 
+📣 **Hírek és új verziók a Facebookon:** [Horton 100 Gaming Tech](https://www.facebook.com/profile.php?id=61552259891042)
+
 ## Mappák
 - `www/index.html` – maga az alkalmazás (ezt kell lecserélni, ha új verzió készül)
 - `android/` – az Android-projekt (Capacitor 8)
